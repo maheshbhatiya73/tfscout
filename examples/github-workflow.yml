@@ -1,0 +1,33 @@
+# Copy to .github/workflows/drift.yml in your Terraform repository.
+name: drift
+
+on:
+  schedule:
+    - cron: "17 3 * * 1-5"
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write # Sign in to AWS with OIDC, without stored keys.
+
+jobs:
+  tfscout:
+    runs-on: ubuntu-latest
+    steps:
+      # Pin each action to a commit in real use.
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false # The wrapper breaks "show -json > file".
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          # This role needs examples/iam-policy.json and read access to your state.
+          role-to-assume: arn:aws:iam::111122223333:role/tfscout
+          aws-region: ap-south-1
+      - run: |
+          terraform init -input=false
+          terraform show -json > "$RUNNER_TEMP/state.json"
+      - uses: maheshbhatiya73/tfscout@v0.1.0
+        with:
+          state: ${{ runner.temp }}/state.json
+          fail-on: high

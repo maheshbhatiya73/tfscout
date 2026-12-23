@@ -1,0 +1,18 @@
+# Copy to .tfscout.yaml. Command-line flags override this file.
+region: ap-south-1
+
+# Report the default security group of every VPC in "unmanaged".
+include_default_security_groups: false
+
+ignore:
+  ids:
+    - i-0123456789abcdef0
+  types:
+    - aws_eip
+  tags:
+    # Created by Auto Scaling and EKS, not by Terraform.
+    - key: aws:autoscaling:groupName
+    - key: eks:cluster-name
+    # Tag any resource with tfscout=ignore to hide it.
+    - key: tfscout
+      value: ignore

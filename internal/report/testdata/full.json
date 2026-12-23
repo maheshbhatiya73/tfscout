@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "command": "unmanaged",
+  "region": "ap-south-1",
+  "complete": false,
+  "summary": {
+    "total": 6,
+    "high": 1,
+    "medium": 4,
+    "low": 1
+  },
+  "findings": [
+    {
+      "kind": "drift",
+      "severity": "high",
+      "resource": {
+        "type": "aws_security_group",
+        "id": "sg-1",
+        "address": "aws_security_group.web",
+        "region": "ap-south-1"
+      },
+      "field": "ingress",
+      "expected": [],
+      "actual": [
+        "tcp/22 0.0.0.0/0"
+      ],
+      "message": "ingress changed: added tcp/22 0.0.0.0/0"
+    },
+    {
+      "kind": "unmanaged",
+      "severity": "medium",
+      "resource": {
+        "type": "aws_instance",
+        "id": "i-0123456789abcdef0",
+        "region": "ap-south-1"
+      },
+      "message": "exists"
+    },
+    {
+      "kind": "unmanaged",
+      "severity": "medium",
+      "resource": {
+        "type": "aws_lb",
+        "id": "arn:aws:elasticloadbalancing:ap-south-1:111122223333:loadbalancer/app/my-alb/50dc6c495c0c9188",
+        "region": "ap-south-1"
+      },
+      "message": "exists"
+    },
+    {
+      "kind": "unmanaged",
+      "severity": "medium",
+      "resource": {
+        "type": "aws_s3_bucket",
+        "id": "my-bucket",
+        "region": "ap-south-1"
+      },
+      "message": "exists"
+    },
+    {
+      "kind": "unmanaged",
+      "severity": "medium",
+      "resource": {
+        "type": "aws_s3_bucket",
+        "id": "my.bucket",
+        "region": "ap-south-1"
+      },
+      "message": "exists"
+    },
+    {
+      "kind": "drift",
+      "severity": "low",
+      "resource": {
+        "type": "aws_instance",
+        "id": "i-1",
+        "address": "aws_instance.web",
+        "region": "ap-south-1"
+      },
+      "field": "tags",
+      "expected": {},
+      "actual": {
+        "a": "<b>"
+      },
+      "message": "tags changed: added a=\"<b>\""
+    }
+  ],
+  "not_checked": [
+    {
+      "type": "aws_eip",
+      "message": "permission denied: ec2:DescribeAddresses"
+    },
+    {
+      "type": "aws_s3_bucket",
+      "id": "b",
+      "field": "tags",
+      "message": "permission denied: s3:GetBucketTagging"
+    }
+  ],
+  "warnings": [
+    "give every state file"
+  ]
+}

@@ -1,0 +1,12 @@
+# Terraform state can hold secrets in plain text. Never commit it.
+*.tfstate*
+state.json
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+
+/dist/
+/bin/
+/tfscout
+coverage.out
+generated.tf

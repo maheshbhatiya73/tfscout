@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.0",
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_security_group_rule.ssh", "mode": "managed", "type": "aws_security_group_rule", "name": "ssh",
+          "values": {"id": "sgrule-1", "type": "ingress", "security_group_id": "sg-0bbb0000000000001", "protocol": "tcp",
+                     "from_port": 22, "to_port": 22, "cidr_blocks": ["10.1.0.0/16"], "ipv6_cidr_blocks": null,
+                     "prefix_list_ids": null, "source_security_group_id": null, "self": false}
+        }
+      ],
+      "child_modules": [
+        {
+          "address": "module.app",
+          "resources": [
+            {
+              "address": "module.app.aws_security_group.app", "mode": "managed", "type": "aws_security_group", "name": "app",
+              "values": {"id": "sg-0bbb0000000000001", "arn": "arn:aws:ec2:ap-south-1:111122223333:security-group/sg-0bbb0000000000001",
+                         "ingress": [], "egress": [], "tags": {"Name": "app"}, "tags_all": {"Name": "app"}}
+            }
+          ],
+          "child_modules": [
+            {
+              "address": "module.app.module.rules",
+              "resources": [
+                {
+                  "address": "module.app.module.rules.aws_vpc_security_group_ingress_rule.https[\"a\"]", "mode": "managed",
+                  "type": "aws_vpc_security_group_ingress_rule", "name": "https", "index": "a",
+                  "values": {"id": "sgr-1", "security_group_id": "sg-0bbb0000000000001", "ip_protocol": "tcp",
+                             "from_port": 443, "to_port": 443, "cidr_ipv4": "0.0.0.0/0", "cidr_ipv6": null,
+                             "prefix_list_id": null, "referenced_security_group_id": null}
+                },
+                {
+                  "address": "module.app.module.rules.aws_vpc_security_group_egress_rule.all", "mode": "managed",
+                  "type": "aws_vpc_security_group_egress_rule", "name": "all",
+                  "values": {"id": "sgr-2", "security_group_id": "sg-0bbb0000000000001", "ip_protocol": "-1",
+                             "from_port": null, "to_port": null, "cidr_ipv4": "0.0.0.0/0", "cidr_ipv6": null,
+                             "prefix_list_id": null, "referenced_security_group_id": null}
+                },
+                {
+                  "address": "module.app.module.rules.aws_instance.far", "mode": "managed", "type": "aws_instance", "name": "far",
+                  "values": {"id": "i-0bbb0000000000009", "arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0bbb0000000000009",
+                             "instance_type": "t3.small", "vpc_security_group_ids": [], "tags_all": {}}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

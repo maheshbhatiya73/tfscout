@@ -1,0 +1,98 @@
+name: tfscout
+description: Find AWS drift, resources missing from Terraform, and unused resources
+branding:
+  icon: search
+  color: purple
+
+inputs:
+  command:
+    description: scan, unmanaged or waste
+    default: scan
+  state:
+    description: State files from "terraform show -json", one per line
+    default: ""
+  region:
+    description: AWS region. Empty uses the config file or AWS_REGION
+    default: ""
+  fail-on:
+    description: Fail the job at this severity or above (low, medium, high). Empty never fails on findings
+    default: ""
+  output:
+    description: table, json, or import (unmanaged only)
+    default: table
+  config:
+    description: Config file. Empty uses .tfscout.yaml if it exists
+    default: ""
+  version:
+    description: tfscout version, such as v1.0.0. Empty uses the latest release
+    default: ""
+
+outputs:
+  report:
+    description: Path of the file with the report
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install tfscout
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        repo=https://github.com/maheshbhatiya73/tfscout
+        if [ -z "$VERSION" ]; then
+          # .../releases/latest redirects to .../releases/tag/<version>
+          url=$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "$repo/releases/latest")
+          VERSION=${url##*/}
+        fi
+        if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+          echo "::error::invalid tfscout version: $VERSION"; exit 2
+        fi
+        case "$RUNNER_OS" in
+          Linux) os=linux ;; macOS) os=darwin ;;
+          *) echo "::error::tfscout does not support $RUNNER_OS"; exit 2 ;;
+        esac
+        case "$RUNNER_ARCH" in
+          X64) arch=amd64 ;; ARM64) arch=arm64 ;;
+          *) echo "::error::tfscout does not support $RUNNER_ARCH"; exit 2 ;;
+        esac
+        file="tfscout_${VERSION#v}_${os}_${arch}.tar.gz"
+        dir="$RUNNER_TEMP/tfscout-bin"
+        mkdir -p "$dir"
+        cd "$dir"
+        curl -fsSL --retry 3 -O "$repo/releases/download/$VERSION/$file"
+        curl -fsSL --retry 3 -O "$repo/releases/download/$VERSION/checksums.txt"
+        grep -F "  $file" checksums.txt | grep -v 'sbom' > expected.txt
+        shasum -a 256 -c expected.txt
+        tar -xzf "$file" tfscout
+
+    - name: Run tfscout
+      id: run
+      shell: bash
+      env: # Inputs go through the environment, never into the script text.
+        COMMAND: ${{ inputs.command }}
+        STATE: ${{ inputs.state }}
+        REGION: ${{ inputs.region }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        OUTPUT: ${{ inputs.output }}
+        CONFIG: ${{ inputs.config }}
+      run: |
+        set -uo pipefail
+        args=("$COMMAND" "--output=$OUTPUT")
+        while IFS= read -r file; do
+          if [ -n "$file" ]; then args+=("--state=$file"); fi
+        done <<< "$STATE"
+        if [ -n "$REGION" ]; then args+=("--region=$REGION"); fi
+        if [ -n "$FAIL_ON" ]; then args+=("--fail-on=$FAIL_ON"); fi
+        if [ -n "$CONFIG" ]; then args+=("--config=$CONFIG"); fi
+        report="$RUNNER_TEMP/tfscout-report.txt"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        code=0
+        "$RUNNER_TEMP/tfscout-bin/tfscout" "${args[@]}" > "$report" || code=$?
+        cat "$report"
+        if [ "$OUTPUT" = table ]; then
+          { echo "### tfscout $COMMAND"; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"

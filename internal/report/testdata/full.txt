@@ -1,0 +1,16 @@
+SEVERITY  KIND       RESOURCE                ID                           DETAILS
+HIGH      drift      aws_security_group.web  sg-1                         ingress changed: added tcp/22 0.0.0.0/0
+MEDIUM    unmanaged  aws_instance            i-0123456789abcdef0          exists
+MEDIUM    unmanaged  aws_lb                  app/my-alb/50dc6c495c0c9188  exists
+MEDIUM    unmanaged  aws_s3_bucket           my-bucket                    exists
+MEDIUM    unmanaged  aws_s3_bucket           my.bucket                    exists
+LOW       drift      aws_instance.web        i-1                          tags changed: added a="<b>"
+
+Not checked:
+  - aws_eip: permission denied: ec2:DescribeAddresses
+  - aws_s3_bucket b (tags): permission denied: s3:GetBucketTagging
+
+Warning: give every state file
+
+6 findings in ap-south-1 (1 high, 4 medium, 1 low)
+The scan is INCOMPLETE. Some resources were not checked.

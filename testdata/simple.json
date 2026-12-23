@@ -1,0 +1,227 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.0",
+  "values": {
+    "outputs": {
+      "db_password": {
+        "sensitive": true,
+        "value": "SECRET-output-value",
+        "type": "string"
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "data.aws_security_group.shared",
+          "mode": "data",
+          "type": "aws_security_group",
+          "name": "shared",
+          "values": {
+            "id": "sg-0data0000000000",
+            "tags": {}
+          }
+        },
+        {
+          "address": "aws_db_instance.main",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "main",
+          "values": {
+            "id": "db-main",
+            "password": "SECRET-db-password"
+          }
+        },
+        {
+          "address": "aws_instance.web",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "web",
+          "values": {
+            "id": "i-0aaa0000000000001",
+            "arn": "arn:aws:ec2:ap-south-1:111122223333:instance/i-0aaa0000000000001",
+            "instance_type": "t3.micro",
+            "user_data": "SECRET-user-data",
+            "primary_network_interface_id": "eni-0aaa0000000000001",
+            "vpc_security_group_ids": [
+              "sg-0aaa0000000000001"
+            ],
+            "root_block_device": [
+              {
+                "volume_id": "vol-0aaa000000000root"
+              }
+            ],
+            "ebs_block_device": [],
+            "tags": {
+              "Name": "web"
+            },
+            "tags_all": {
+              "Name": "web",
+              "team": "platform"
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.web",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "web",
+          "values": {
+            "id": "sg-0aaa0000000000001",
+            "arn": "arn:aws:ec2:ap-south-1:111122223333:security-group/sg-0aaa0000000000001",
+            "ingress": [
+              {
+                "protocol": "tcp",
+                "from_port": 443,
+                "to_port": 443,
+                "cidr_blocks": [
+                  "10.0.0.0/8",
+                  "0.0.0.0/0"
+                ],
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "security_groups": [],
+                "self": true,
+                "description": ""
+              }
+            ],
+            "egress": [
+              {
+                "protocol": "-1",
+                "from_port": 0,
+                "to_port": 0,
+                "cidr_blocks": [
+                  "0.0.0.0/0"
+                ],
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "security_groups": [],
+                "self": false,
+                "description": ""
+              }
+            ],
+            "tags": null,
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_s3_bucket.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "logs",
+          "values": {
+            "id": "example-logs",
+            "bucket": "example-logs",
+            "arn": "arn:aws:s3:::example-logs",
+            "region": "ap-south-1",
+            "versioning": [
+              {
+                "enabled": false,
+                "mfa_delete": false
+              }
+            ],
+            "server_side_encryption_configuration": [
+              {
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256",
+                        "kms_master_key_id": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tags": {},
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "logs",
+          "values": {
+            "id": "example-logs",
+            "bucket": "example-logs",
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          }
+        },
+        {
+          "address": "aws_s3_bucket_versioning.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket_versioning",
+          "name": "logs",
+          "values": {
+            "id": "example-logs",
+            "bucket": "example-logs",
+            "versioning_configuration": [
+              {
+                "status": "Enabled",
+                "mfa_delete": ""
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_ebs_volume.data",
+          "mode": "managed",
+          "type": "aws_ebs_volume",
+          "name": "data",
+          "values": {
+            "id": "vol-0aaa0000000000001",
+            "arn": "arn:aws:ec2:ap-south-1:111122223333:volume/vol-0aaa0000000000001",
+            "availability_zone": "ap-south-1a",
+            "size": 20,
+            "type": "gp3",
+            "encrypted": true,
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_eip.web",
+          "mode": "managed",
+          "type": "aws_eip",
+          "name": "web",
+          "values": {
+            "id": "eipalloc-0aaa0000000000001",
+            "allocation_id": "eipalloc-0aaa0000000000001",
+            "instance": "",
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_eip_association.web",
+          "mode": "managed",
+          "type": "aws_eip_association",
+          "name": "web",
+          "values": {
+            "id": "eipassoc-0aaa0000000000001",
+            "allocation_id": "eipalloc-0aaa0000000000001",
+            "instance_id": "i-0aaa0000000000001"
+          }
+        },
+        {
+          "address": "aws_lb.web",
+          "mode": "managed",
+          "type": "aws_lb",
+          "name": "web",
+          "values": {
+            "id": "arn:aws:elasticloadbalancing:ap-south-1:111122223333:loadbalancer/app/web/0123456789abcdef",
+            "arn": "arn:aws:elasticloadbalancing:ap-south-1:111122223333:loadbalancer/app/web/0123456789abcdef",
+            "internal": false,
+            "load_balancer_type": "application",
+            "security_groups": [
+              "sg-0aaa0000000000001"
+            ],
+            "tags_all": {}
+          }
+        }
+      ]
+    }
+  }
+}
